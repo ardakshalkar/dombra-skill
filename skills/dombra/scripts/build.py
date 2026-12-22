@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3 (C3 with "tuning: C G"), G3; 20 and 21 are above the last fret
 DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "_.": F(3, 2), "=": F(2), "=.": F(3)}
-TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r|\+(\d+))(_\.|=\.|['._=t]?)([v^]?)(!?)$")
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r|\+(\d+))(_\.|=\.|['._=t]?)([v^]?)(!?)(\*{0,2})$")
 
 
 def read_kui(path):
@@ -64,14 +64,16 @@ def read_kui(path):
                         ev.append([round(clock, 4), sorted(ps), 0, [lo, hi], round(accent * loud, 3)])
                         if m[5]:                     # written stroke direction: 1 down, -1 up
                             ev[-1].append(1 if m[5] == "v" else -1)
+                        if m[7]:                     # knock on the body with the stroke: 1 deep, 2 light
+                            ev[-1] += [0] * (6 - len(ev[-1])) + [len(m[7])]
                     elif m[3]:                       # slurred: the left hand sounds it, no stroke
                         if int(m[3]) > FRETS:
                             errors.append(f"bar {bar}: {tok}: no such fret")
-                        if not ev or m[5] or m[6]:
+                        if not ev or m[5] or m[6] or m[7]:
                             errors.append(f"bar {bar}: {tok}: a slurred note follows a stroke and has no mark of its own")
                         ev.append([round(clock, 4), [HIGH + int(m[3])], 1, [None, int(m[3])], round(.6 * loud, 3)])
-                    elif m[5] or m[6]:
-                        errors.append(f"bar {bar}: {tok}: a rest has no stroke or accent")
+                    elif m[5] or m[6] or m[7]:
+                        errors.append(f"bar {bar}: {tok}: a rest has no stroke, accent or knock")
                     grace = None
                     t += DUR[m[4]]
                     clock += float(DUR[m[4]]) * rate
@@ -127,7 +129,7 @@ def main():
             page = page.replace("<!--MUSIC-->", html.escape("Музыка по открытой лицензии, переложена для домбры: " + "; ".join(cc) + "."))
         if not a.synth:
             rec = json.loads(a.samples.read_text(encoding="utf-8"))
-            page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", "")).replace("/*GAIN*/1", str(rec.get("gain", 1)))
+            page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", "")).replace("/*GAIN*/1", str(rec.get("gain", 1))).replace("/*CLEAN*/0", str(int(rec.get("clean", False))))
             if "eq" in rec:
                 page = re.sub(r"/\*EQ\*/\[\[.*?\]\]", lambda m: json.dumps(rec["eq"]), page)
         a.out.write_text(page, encoding="utf-8")

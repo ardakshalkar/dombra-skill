@@ -84,6 +84,7 @@ const MODES=[[158,8,.75],[236,11,.95],[318,13,1],[405,13,1.15],[520,14,1.05],[65
 function bodyIR(ctx,size){const sr=ctx.sampleRate,n=Math.floor(sr*.14),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),k=(100/size)**.9;
   MODES.forEach(([f0,q,g],i)=>{const f=f0*k,w=2*Math.PI*f/sr,t=q/(Math.PI*f)*sr,a=g*Math.sqrt(f/400)*(i%2?-1:1);for(let j=0;j<n;j++)d[j]+=a*Math.exp(-j/t)*Math.sin(w*j+.3)});
   let e=0;for(let j=0;j<n;j++)e+=d[j]*d[j];e=1/Math.sqrt(e);for(let j=0;j<n;j++)d[j]*=e*Math.min(1,(n-j)/400);return b}
+const CLEAN=/*CLEAN*/0;   // 1: notes rebuilt from their own partials, no noise to hide
 const EQ=/*EQ*/[['peaking',155,20,1.3],['peaking',235,10,1.2],['peaking',390,-6,1.1],['highshelf',3600,-9,.7]];   // recordings -> match the reference spectrum
 function chain(ac){const inp=ac.createGain(),raw=ac.createGain(),mix=ac.createGain(),dry=ac.createGain(),body=ac.createConvolver(),wood=ac.createGain();body.normalize=false;body.buffer=bodyIR(ac,P.size);dry.gain.value=.30;wood.gain.value=.62;
   inp.connect(dry).connect(mix);inp.connect(body).connect(wood).connect(mix);
@@ -104,14 +105,18 @@ let bank=[],source='rec',lastV={};const REC={},recReady=(async()=>{const oc=new 
   await Promise.all(Object.entries(NOTES).map(async([k,v])=>{const b=await oc.decodeAudioData(Uint8Array.from(atob(v),c=>c.charCodeAt(0)).buffer),x=b.getChannelData(0),sr=b.sampleRate;
     let pk=0;for(const v of x)pk=Math.max(pk,Math.abs(v));let a=0;while(a<x.length&&Math.abs(x[a])<pk*.04)a++;a=Math.max(0,a-Math.floor(sr*.002));   // start right at the pluck
     const w=Math.floor(sr*.005),E=[];for(let i=0;i<34&&a+(i+1)*w<x.length;i++){let p=0;for(let j=a+i*w;j<a+(i+1)*w;j++)p=Math.max(p,Math.abs(x[j]));E.push(p)}
-    if(E.length>30&&k!=='beat'){const S=E.slice(16,32).sort((p,q)=>p-q)[8];let on=0;for(let i=0;i<16;i++)if(E[i]<.45*S)on=i+1;   // skip finger noise recorded before the string sounds
+    if(E.length>30&&k!=='beat'&&!CLEAN){const S=E.slice(16,32).sort((p,q)=>p-q)[8];let on=0;for(let i=0;i<16;i++)if(E[i]<.45*S)on=i+1;   // skip finger noise recorded before the string sounds
       const cap=1.9*S,G=E.map((p,i)=>Math.min(1,cap/Math.max(p,E[i-1]||0,E[i+1]||0)));for(let i=0;i<(E.length-1)*w;i++){const u=i/w,q=Math.floor(u);x[a+i]*=G[q]+(G[q+1]-G[q])*(u-q)}   // tame the click of the nail
       a+=on*w;for(let i=0;i<sr*.0015;i++)x[a+i]*=i/(sr*.0015)}
     let e=0;const n=Math.min(x.length-a,Math.floor(sr*.25));for(let i=0;i<n;i++)e+=x[a+i]*x[a+i];REC[k]={b,off:a/sr,g:.15*/*GAIN*/1/Math.sqrt(e/n)}}))})();
 // recorded note: each string has its own recording for every fret
 function recorded(ctx,to,t,s,fret,force,dry=P.dry/100){let up=Math.max(0,fret-FR),r=REC[(s?'d':'u')+(fret-up)];if(!r)return null;const src=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),v=ctx.createGain(),g=ctx.createGain();
-  src.buffer=r.b;src.playbackRate.value=2**((up+(s?0:+P.tune-50)+(Math.random()-.5)*.05)/12);lp.type='lowpass';lp.Q.value=.4;const cut=1500+force*force*6000;lp.frequency.setValueAtTime(Math.min(cut,1500),t);lp.frequency.exponentialRampToValueAtTime(cut,t+.035);      // soft plucks are darker, repeats never identical
-  const G=(.22+.78*force)*r.g*(1+(Math.random()-.5)*.1);v.gain.setValueAtTime(G,t);v.gain.linearRampToValueAtTime(G*1.7,t+.13);if(dry>.02)v.gain.setTargetAtTime(0,t+.14,1.8*(1-dry)**2+.10);src.connect(lp).connect(v).connect(g).connect(to);src.start(t,r.off);return{s:src,g}}
+  src.buffer=r.b;src.playbackRate.value=2**((up+(s?0:+P.tune-50)+(Math.random()-.5)*.05)/12);lp.type='lowpass';lp.Q.value=.4;const cut=CLEAN?4000+force*14000:1500+force*force*6000;lp.frequency.setValueAtTime(CLEAN?cut:Math.min(cut,1500),t);lp.frequency.exponentialRampToValueAtTime(cut,t+.035);      // soft plucks are darker, repeats never identical
+  const G=(.22+.78*force)*r.g*(1+(Math.random()-.5)*.1);v.gain.setValueAtTime(G,t);v.gain.linearRampToValueAtTime(CLEAN?G:G*1.7,t+.13);if(dry>.02)v.gain.setTargetAtTime(0,t+.14,1.8*(1-dry)**2+.10);src.connect(lp).connect(v).connect(g).connect(to);src.start(t,r.off);return{s:src,g}}
+// knock written in a song: 1 deep, by the bridge; 2 light, at the edge
+function thump(ctx,raw,inp,t,k){const r=source==='rec'&&REC.beat;
+  if(r){const s=ctx.createBufferSource(),g=ctx.createGain(),q=ctx.createBiquadFilter();s.buffer=r.b;s.playbackRate.value=k===1?.62:1.5;q.type=k===1?'lowpass':'highpass';q.frequency.value=k===1?1400:700;g.gain.value=r.g*(k===1?(CLEAN?4:1.7):1.6);s.connect(q).connect(g).connect(raw);s.start(t)}else nail(ctx,inp,t,k===1?2:2.6);
+  if(k===1){const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(68,t+.07);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(CLEAN?1.25:.4,t+.004);e.gain.exponentialRampToValueAtTime(.0005,t+.17);o.connect(e).connect(raw);o.start(t);o.stop(t+.19)}}   // the hollow body adds a low push
 function knock(){setup();const r=REC.beat;if(!r||source!=='rec'){nail(ac,ch.inp,ac.currentTime+.003,1.6);return}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=r.b;g.gain.value=r.g*1.3;s.connect(g).connect(ch.raw);s.start()}
 function pitch(x,sr){const n=Math.min(4096,x.length>>1);let best=0,bl=0;const c=[];const lo=Math.floor(sr/1000),hi=Math.min(Math.ceil(sr/90),x.length-n-1);let e0=0;for(let i=0;i<n;i++)e0+=x[i]*x[i];
   for(let l=lo;l<=hi;l++){let a=0,e=0;for(let i=0;i<n;i+=2){a+=x[i]*x[i+l];e+=x[i+l]*x[i+l]}c[l]=4*a/(e0+2*e+1e-9);if(c[l]>best){best=c[l];bl=l}}
@@ -145,7 +150,7 @@ function lay(ps,prev){const lo=base(0),ok=(s,p)=>p-base(s)>=0&&p-base(s)<=TOP;ps
 function hit(f,t,k,d){const F=P.force/100*k,o=d>0?[0,1]:[1,0],two=f[0]!==null&&f[1]!==null;let q=false;for(const s of o)if(f[s]!==null){play(s,f[s],t+(q?GAP[d]:0),F*(two?SF[d][s]:s?1:.8),q);q=true}}
 function songTick(){while(mode==='song'){const S=song,b=60/P.bpm;if(evI>=S.ev.length){if(ac.currentTime>next+b){stop()}return}const e=S.ev[evI],prevB=evI?S.ev[evI-1][0]:0,t=next+(e[0]-prevB)*b;if(t>ac.currentTime+.14)return;
   const f=e[3]&&+P.tune===(song.tune||50)?e[3]:lay(e[1],S.last||[0,0]);   // e[3]: frets written in the score
-  if(e[5])stroke=e[5];   // e[5]: stroke written in the score
+  if(e[5])stroke=e[5];if(e[6])thump(ac,ch.raw,ch.inp,Math.max(ac.currentTime+.003,t),e[6]);   // e[5]: stroke written in the score
   if(f){S.last=[f[0]??S.last?.[0]??0,f[1]??S.last?.[1]??0];const on=Math.abs(e[0]-Math.round(e[0]))<.02;hit(f,t+(Math.random()-.5)*.006,(e[4]??(e[2]?.42:on?1.08:.86))*(1+(Math.random()-.5)*.12),stroke)}next=t;evI++;if(!e[2])stroke=-stroke}}
 function source_(){const m=$('smsg');m.textContent=song.name+', '+song.by+'. ';if(song.lic&&/^CC/.test(song.lic))m.append('Лицензия '+song.lic.split(',')[0]+', переложено для домбры. ');if(/^https?:/.test(song.src||'')){const a=document.createElement('a');a.href=song.src;a.textContent='Источник';a.target='_blank';a.rel='noopener';m.append(a)}}
 // a song may ask for its own tuning; the listener's choice comes back when it ends

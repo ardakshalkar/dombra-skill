@@ -43,6 +43,7 @@ source: https://...
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
 - `v` or `^` after the length: a down or an up stroke, as in `2/0v 2/0'^ 0/0_v!` (before the accent). A stroke without a mark goes opposite to the one before it, and a song starts with a down stroke. A down stroke sounds both strings, low one first; an up stroke leans on the high string. Write the marks only when the score or a video of the player shows them; never guess.
 - `+9'`: a slurred note on the high string, sounded by the left hand alone: `7/0'v +9' 10/0^`. The low string rings on.
+- `*` at the very end: a deep knock on the body together with the stroke, `**` a light one: `14/0'* 7/-' 10/-' 12/0'**`. Use it for a beat in modern tunes, not in traditional kuis.
 - `tuning: C G` (header): the low string is C, a fifth below G. Without it the strings are D and G. Many shertpe kuis need it.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
 - `group:` (optional) puts the song under a heading in the list: `Кюи`, `Казахские песни`, `Новые мелодии`, `Современные`, `Мировые мелодии`. Each group has its own colours; the woven band beside a song is drawn from its notes.
@@ -63,7 +64,7 @@ Two noteheads side by side on G4 are a unison: `0/5`. Apply the key signature an
 
 ## Sound
 
-The page embeds recorded notes from `assets/notes.json`: seven notes cut from a CC BY 3.0 video lesson and shifted to every fret. The credit in the page is a condition of that licence, so keep it. `--synth` builds a small page with a synthesised string instead. In the page the user can also load a recording of their own dombra.
+The page embeds recorded notes from `assets/notes.json`: seven notes cut from a CC BY 3.0 video lesson, shifted to every fret and rebuilt from their own partials, so there is no noise between them. The credit in the page is a condition of that licence, so keep it. `--synth` builds a small page with a synthesised string instead. In the page the user can also load a recording of their own dombra.
 
 A set with a separate recording for every fret exists in another project:
 
