@@ -10,7 +10,7 @@
 .in{max-width:1200px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:Piazzolla,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
 #top{background:var(--sky);padding:28px 0 18px}#top .in{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(56px,9vw,112px);letter-spacing:-.02em;line-height:1}.help{margin:0;max-width:44ch}
+h1{font-size:clamp(56px,9vw,112px);letter-spacing:-.02em;line-height:1}.help{margin:0;max-width:44ch}.help a{color:inherit;font-weight:600}
 #hold{background:var(--sky);border-bottom:10px solid var(--madder);position:relative;z-index:2;margin-top:-1px}
 #stage{overflow-x:auto;touch-action:pan-x;max-width:1130px;margin:0 auto;padding:6px 10px 0}svg{display:block;width:100%;min-width:760px;height:auto;user-select:none;-webkit-user-select:none}
 #neck,#body{cursor:pointer;touch-action:none}
@@ -37,7 +37,7 @@ label{display:block}label .r{display:flex;justify-content:space-between;gap:12px
 .credit{font-size:15px}#self a{color:var(--gold)}#say a{color:inherit}body:not(.model) .mo,body:not(.model) #pm{display:none}[hidden]{display:none!important}
 @media(max-width:720px){.in{padding:0 16px}.song{grid-template-columns:1fr;margin-bottom:14px}.song canvas{height:48px}#list{padding-top:32px}h2{font-size:34px}.seg{flex-wrap:wrap}#top{padding-top:20px}}
 </style></head><body>
-<header id="top"><div class="in"><h1>Домбра</h1><p class="help">Нажмите на лад, чтобы сыграть ноту. Проведите по корпусу поперёк струн, чтобы ударить по обеим.</p></div></header>
+<header id="top"><div class="in"><h1>Домбра</h1><p class="help">Нажмите на лад, чтобы сыграть ноту. Проведите по корпусу поперёк струн, чтобы ударить по обеим. <a href="https://ardakshalkar.github.io/dombra-skill/guide.html">Инструкция</a></p></div></header>
 <div id="hold"><div id="stage"></div><div class="in" id="say"><p id="smsg" role="status"></p><div id="now" aria-live="off"></div></div></div>
 <main><section class="in" id="list" aria-label="Кюи и песни"><div id="songs"></div><div id="file2"><button id="ownsong">Открыть свои ноты</button><p>Файл MIDI или MusicXML. Узор ленты соткётся из ваших нот.</p></div><input type="file" id="sfile" accept=".mid,.midi,.musicxml,.xml" hidden></section>
 <section id="self"><div class="in"><h2>Играть самому</h2><div class="bar"><button id="kui" aria-pressed="false">Простой бой</button><button id="beat" aria-pressed="false">Бой по моим ладам</button><button id="strum">Удар по струнам</button><button id="open">Открытые струны</button><button id="knock">Стук по корпусу</button></div>
