@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Check the songs and build the playable dombra page.
+
+  python build.py --check               check every song in ../songs
+  python build.py -o dombra.html        build the page with all songs
+  python build.py -o d.html a.kui b.kui build it with these songs only
+  python build.py -o d.html --samples s.json   embed recorded notes instead of the synthesised sound
+"""
+import argparse, json, re, sys
+from fractions import Fraction as F
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOW, HIGH, FRETS = 50, 55, 19            # open strings: D3, G3
+DUR = {"'": F(1, 4), "": F(1, 2), ".": F(3, 4), "_": F(1), "=": F(2)}
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(['._=]?)$")
+
+
+def read_kui(path):
+    head, ev, errors = {}, [], []
+    t, meter, bar, grace = F(0), None, 0, None
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        if not line.startswith("|"):
+            key, sep, val = line.partition(":")
+            if not sep:
+                errors.append(f"line {n}: expected 'key: value' or '| bar'")
+            head[key.strip()] = val.strip()
+            continue
+        for body in filter(str.strip, line.split("|")):
+            bar += 1
+            start = t
+            for tok in body.split():
+                if m := re.match(r"^\[(\d+)/(\d+)\]$", tok):
+                    meter = F(int(m[1]) * 4, int(m[2]))
+                elif re.match(r"^~\d+$", tok):
+                    grace = int(tok[1:])
+                elif m := TOKEN.match(tok):
+                    if m[1] is not None:
+                        hi, lo = (None if x == "-" else int(x) for x in (m[1], m[2]))
+                        if any(x is not None and x > FRETS for x in (hi, lo, grace)):
+                            errors.append(f"bar {bar}: {tok}: no such fret")
+                        if grace is not None:
+                            ev.append([float(max(t - F(1, 8), 0)), [HIGH + grace], 1, [None, grace]])
+                        ps = ([LOW + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
+                        if not ps:
+                            errors.append(f"bar {bar}: {tok}: no note")
+                        ev.append([float(t), sorted(ps), 0, [lo, hi]])
+                    grace = None
+                    t += DUR[m[3]]
+                else:
+                    errors.append(f"bar {bar}: cannot read '{tok}'")
+            if meter and t - start != meter:
+                errors.append(f"bar {bar}: {t - start} beats, expected {meter}")
+    for key in ("title", "by", "bpm"):
+        if key not in head:
+            errors.append(f"no '{key}:' line")
+    by = head.get("by", "") + (f", играл {head['version']}" if head.get("version") else "")
+    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=float(t), src=head.get("source", ""), ev=ev)
+    return song, bar, errors
+
+
+def read_json(path):
+    song = json.loads(path.read_text(encoding="utf-8"))
+    errors = [f"beat {e[0]}: pitch {p} is outside the dombra" for e in song["ev"] for p in e[1] if not LOW <= p <= HIGH + FRETS]
+    return song, None, errors
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("songs", nargs="*", type=Path)
+    ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("--samples", type=Path, help="JSON with recorded notes: {credit, notes: {u0..u19, d0..d19, beat: base64 audio}}")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    if not a.out and not a.check:
+        ap.error("give --check or -o FILE")
+    files = a.songs or sorted((ROOT / "songs").glob("*.kui")) + sorted((ROOT / "songs").glob("*.json"))
+    out, bad = [], 0
+    for f in files:
+        song, bars, errors = (read_kui if f.suffix == ".kui" else read_json)(f)
+        print(f"{'BAD' if errors else 'ok '} {song['name']}: {str(bars) + ' bars, ' if bars else ''}{len(song['ev'])} strokes, {song['len'] * 60 / song['bpm']:.0f} s")
+        for e in errors:
+            print("     ", e)
+        bad += len(errors)
+        out.append(song)
+    if bad:
+        sys.exit(1)
+    if a.out:
+        data = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        page = (ROOT / "assets" / "dombra.template.html").read_text(encoding="utf-8")
+        assert page.count("/*SONGS*/[]") == 1, "template lost its /*SONGS*/[] mark"
+        page = page.replace("/*SONGS*/[]", data)
+        if a.samples:
+            rec = json.loads(a.samples.read_text(encoding="utf-8"))
+            page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", ""))
+        a.out.write_text(page, encoding="utf-8")
+        print("wrote", a.out)
+
+
+if __name__ == "__main__":
+    main()

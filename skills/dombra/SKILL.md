@@ -1,0 +1,59 @@
+---
+name: dombra
+description: Interactive Kazakh dombra (домбыра) in one HTML page that plays kuis, plus a workflow for adding new ones. Use when the user wants to play, hear or view a dombra, add a kui or song (күй, кюй: Адай, Балбырауын and others), or turn dombra sheet music, a photo of notes or a fret tab (сандық нота) into something playable.
+---
+
+# Dombra
+
+`scripts/build.py` turns the songs in `songs/` into one self-contained page: a clickable dombra, a song list with the fingering shown live, tempo, tuning and sound controls. It needs only Python 3.8+.
+
+```
+python scripts/build.py --check              # check every song
+python scripts/build.py -o dombra.html       # build the page
+```
+
+Run it from this skill's folder and write the page into the user's project. Then open it in a browser.
+
+## Adding a kui
+
+1. **Get real notes.** Never write a kui from memory: a wrong melody presented as Kurmangazy's is worse than none. Use a score the user gives you, or search for one. Fret tabs (`сандық нота`) are the safest source, since they name the frets directly.
+2. **Read the score enlarged.** Crop each line and scale it 2x or more before transcribing. If both a tab and a staff score exist, compare them.
+3. **Write `songs/<name>.kui`** in the format below, one bar per line in the order of the score, so any bar can be checked against it.
+4. **Run `--check`.** It verifies the length of every bar and the fret range. It cannot notice a wrong pitch, so compare the pitches with the image once more.
+5. **Tell the user** whose version it is, where the notes came from, which bars were unclear, and that the tempo is your choice if the score gives none.
+
+MIDI and MusicXML files need no conversion: the page opens them with "Открыть свои ноты".
+
+## The .kui format
+
+```
+title: Адай
+by: Курмангазы
+version: Кали Жантлеуов
+bpm: 138
+source: https://...
+
+| [4/4] 2/0 ~3 0/0 2/0 ~3 0/0 2/0 ~3 2/0 2/0 ~3 0/0
+| 2/3' 2/2' 2/3 2/2 2/2 2/0 2/0 ~3 2/0 ~3 2/2
+```
+
+- `high/low`: the frets as printed in a tab, high string first. `0` is open, `-` means the string is not played.
+- Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `=` half.
+- `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
+- `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
+- `bpm` counts quarter notes.
+
+## Reading staff notation
+
+Dombra music is written an octave above its sound. In the usual fourth tuning the open strings are written D4 (low) and G4 (high), so:
+
+| Written | D4 | E4 | F4 | G4 | A4 | B4 | C5 | D5 | E5 | F5 | G5 | A5 | B5 | C6 | D6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low string | 0 | 2 | 3 | 5 | 7 | 9 | 10 | 12 | 14 | 15 | 17 | 19 | | | |
+| High string | | | | 0 | 2 | 4 | 5 | 7 | 9 | 10 | 12 | 14 | 16 | 17 | 19 |
+
+Two noteheads side by side on G4 are a unison: `0/5`. Apply the key signature and accidentals. The lower note of a chord normally goes on the low string.
+
+## Sound
+
+By default the sound is synthesised. In the page the user can load a recording of their own dombra. `--samples` embeds recorded notes at build time; publish such a page only if the recordings' licence allows it.
