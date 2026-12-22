@@ -125,7 +125,7 @@ function lay(ps,prev){const lo=base(0),ok=(s,p)=>p-base(s)>=0&&p-base(s)<=FR;ps=
 function hit(f,t,k,d){const F=P.force/100*k,o=d>0?[0,1]:[1,0];let q=false;for(const s of o)if(f[s]!==null){play(s,f[s],t+(q?.009:0),F*(s?1:.8),q);q=true}}
 function songTick(){while(mode==='song'){const S=song,b=60/P.bpm;if(evI>=S.ev.length){if(ac.currentTime>next+b){stop()}return}const e=S.ev[evI],prevB=evI?S.ev[evI-1][0]:0,t=next+(e[0]-prevB)*b;if(t>ac.currentTime+.14)return;
   const f=e[3]&&+P.tune===50?e[3]:lay(e[1],S.last||[0,0]);   // e[3]: frets written in the score
-  if(f){S.last=[f[0]??S.last?.[0]??0,f[1]??S.last?.[1]??0];const on=Math.abs(e[0]-Math.round(e[0]))<.02;hit(f,t+(Math.random()-.5)*.006,(e[2]?.42:on?1.08:.86)*(1+(Math.random()-.5)*.12),stroke)}next=t;evI++;if(!e[2])stroke=-stroke}}
+  if(f){S.last=[f[0]??S.last?.[0]??0,f[1]??S.last?.[1]??0];const on=Math.abs(e[0]-Math.round(e[0]))<.02;hit(f,t+(Math.random()-.5)*.006,(e[4]??(e[2]?.42:on?1.08:.86))*(1+(Math.random()-.5)*.12),stroke)}next=t;evI++;if(!e[2])stroke=-stroke}}
 function source_(){const m=$('smsg');m.textContent='';if(song&&/^https?:/.test(song.src||'')){const a=document.createElement('a');a.href=song.src;a.textContent='источник';a.target='_blank';a.rel='noopener';m.append('Ноты: ',a)}}
 function stop(){mode=null;clearInterval(timer);song=null;$('prog').style.width='0';songUI()}
 function playSong(i){setup();const same=song===SONGS[i];if(mode==='kui'||mode==='beat')run(mode);stop();if(same)return;song=SONGS[i];song.last=null;$('bpm').value=song.bpm;$('bpm').dispatchEvent(new Event('input'));mode='song';evI=0;stroke=1;next=ac.currentTime+.12;timer=setInterval(songTick,25);songTick();songUI();source_()}

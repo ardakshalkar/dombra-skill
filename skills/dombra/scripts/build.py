@@ -19,6 +19,7 @@ TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(['._=]?)$")
 def read_kui(path):
     head, ev, errors = {}, [], []
     t, meter, bar, grace = F(0), None, 0, None
+    clock, tempo, loud, bpm = 0.0, None, 1.0, None   # clock: beats at the base tempo
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = line.split("#")[0].strip()
         if not line:
@@ -28,6 +29,8 @@ def read_kui(path):
             if not sep:
                 errors.append(f"line {n}: expected 'key: value' or '| bar'")
             head[key.strip()] = val.strip()
+            if key.strip() == "bpm":
+                bpm = tempo = float(val)
             continue
         for body in filter(str.strip, line.split("|")):
             bar += 1
@@ -35,21 +38,28 @@ def read_kui(path):
             for tok in body.split():
                 if m := re.match(r"^\[(\d+)/(\d+)\]$", tok):
                     meter = F(int(m[1]) * 4, int(m[2]))
+                elif re.match(r"^@\d+$", tok):
+                    tempo = float(tok[1:])
+                elif re.match(r"^%\d+$", tok):
+                    loud = int(tok[1:]) / 100
                 elif re.match(r"^~\d+$", tok):
                     grace = int(tok[1:])
                 elif m := TOKEN.match(tok):
+                    rate = bpm / tempo if bpm else 1
                     if m[1] is not None:
                         hi, lo = (None if x == "-" else int(x) for x in (m[1], m[2]))
                         if any(x is not None and x > FRETS for x in (hi, lo, grace)):
                             errors.append(f"bar {bar}: {tok}: no such fret")
                         if grace is not None:
-                            ev.append([float(max(t - F(1, 8), 0)), [HIGH + grace], 1, [None, grace]])
+                            ev.append([round(max(clock - .125 * rate, 0), 4), [HIGH + grace], 1, [None, grace], round(.42 * loud, 3)])
                         ps = ([LOW + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
                         if not ps:
                             errors.append(f"bar {bar}: {tok}: no note")
-                        ev.append([float(t), sorted(ps), 0, [lo, hi]])
+                        accent = 1.08 if t.denominator == 1 else .86
+                        ev.append([round(clock, 4), sorted(ps), 0, [lo, hi], round(accent * loud, 3)])
                     grace = None
                     t += DUR[m[3]]
+                    clock += float(DUR[m[3]]) * rate
                 else:
                     errors.append(f"bar {bar}: cannot read '{tok}'")
             if meter and t - start != meter:
@@ -58,7 +68,7 @@ def read_kui(path):
         if key not in head:
             errors.append(f"no '{key}:' line")
     by = head.get("by", "") + (f", играл {head['version']}" if head.get("version") else "")
-    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=float(t), src=head.get("source", ""), ev=ev)
+    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), ev=ev)
     return song, bar, errors
 
 

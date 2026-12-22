@@ -19,8 +19,9 @@ Run it from this skill's folder and write the page into the user's project. Then
 1. **Get real notes.** Never write a kui from memory: a wrong melody presented as Kurmangazy's is worse than none. Use a score the user gives you, or search for one. Fret tabs (`сандық нота`) are the safest source, since they name the frets directly.
 2. **Read the score enlarged.** Crop each line and scale it 2x or more before transcribing. If both a tab and a staff score exist, compare them.
 3. **Write `songs/<name>.kui`** in the format below, one bar per line in the order of the score, so any bar can be checked against it.
-4. **Run `--check`.** It verifies the length of every bar and the fret range. It cannot notice a wrong pitch, so compare the pitches with the image once more.
-5. **Tell the user** whose version it is, where the notes came from, which bars were unclear, and that the tempo is your choice if the score gives none.
+4. **Take the tempo from a recording**, ideally by the performer named in the score. Scores usually give only words such as "жылдам", and a kui at a guessed, even tempo stops being recognisable. As a first estimate, divide the number of beats by the length of the playing, allowing for repeated sections; mark changes with `@`.
+5. **Run `--check`.** It verifies the length of every bar and the fret range. It cannot notice a wrong pitch, so compare the pitches with the image once more.
+6. **Tell the user** whose version it is, where the notes came from, which bars were unclear, and where the tempo comes from.
 
 MIDI and MusicXML files need no conversion: the page opens them with "Открыть свои ноты".
 
@@ -41,7 +42,7 @@ source: https://...
 - Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `=` half.
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
-- `bpm` counts quarter notes.
+- `bpm` counts quarter notes. `@158` changes the tempo from that point on, `%120` the loudness in percent.
 
 ## Reading staff notation
 
