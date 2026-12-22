@@ -1,6 +1,6 @@
 {
   "name": "dombra-skill",
-  "description": "Kazakh dombra for Claude Code",
+  "description": "Kazakh dombra for Claude and ChatGPT",
   "owner": { "name": "ardakshalkar" },
   "plugins": [
     { "name": "dombra", "source": "./", "description": "Playable Kazakh dombra and a skill for adding kuis" }

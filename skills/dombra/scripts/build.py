@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3, G3; 20 and 21 are above the last fret
 DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "_.": F(3, 2), "=": F(2), "=.": F(3)}
-TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(_\.|=\.|['._=t]?)(!?)$")
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(_\.|=\.|['._=t]?)([v^]?)(!?)$")
 
 
 def read_kui(path):
@@ -56,8 +56,12 @@ def read_kui(path):
                         ps = ([LOW + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
                         if not ps:
                             errors.append(f"bar {bar}: {tok}: no note")
-                        accent = 1.3 if m[4] else 1.08 if t.denominator == 1 else .86
+                        accent = 1.3 if m[5] else 1.08 if t.denominator == 1 else .86
                         ev.append([round(clock, 4), sorted(ps), 0, [lo, hi], round(accent * loud, 3)])
+                        if m[4]:                     # written stroke direction: 1 down, -1 up
+                            ev[-1].append(1 if m[4] == "v" else -1)
+                    elif m[4] or m[5]:
+                        errors.append(f"bar {bar}: {tok}: a rest has no stroke or accent")
                     grace = None
                     t += DUR[m[3]]
                     clock += float(DUR[m[3]]) * rate

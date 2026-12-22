@@ -41,6 +41,7 @@ source: https://...
 - `high/low`: the frets as printed in a tab, high string first. `0` is open, `-` means the string is not played. The neck has 19 frets; 20 and 21 are allowed for notes above the last one.
 - Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `_.` dotted quarter, `=` half, `=.` dotted half, `t` eighth of a triplet (three to a beat). A final `!` is an accent: `0/0_!`.
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
+- `v` or `^` after the length: a down or an up stroke, as in `2/0v 2/0'^ 0/0_v!` (before the accent). A stroke without a mark goes opposite to the one before it, and a song starts with a down stroke. A down stroke sounds both strings, low one first; an up stroke leans on the high string. Write the marks only when the score or a video of the player shows them; never guess.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
 - `group:` (optional) puts the song under a heading in the list: `Кюи`, `Казахские песни`, `Новые мелодии`, `Современные`, `Мировые мелодии`. Each group has its own colours; the woven band beside a song is drawn from its notes.
 - `license:` (optional) the licence of the music, for example `CC BY 4.0, https://…`. A value that starts with `CC` is shown with the author while the song plays and at the foot of the page.

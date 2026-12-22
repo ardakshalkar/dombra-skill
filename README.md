@@ -2,7 +2,7 @@
 
 Казахская домбра в браузере, которая играет кюи, и скилл для Claude Code, который помогает добавлять новые.
 
-**Послушать:** откройте [страницу с домброй](https://ardakshalkar.github.io/dombra-skill/) или файл `docs/index.html`. Устанавливать ничего не нужно, а файл работает и без интернета. [Инструкция с картинками](https://ardakshalkar.github.io/dombra-skill/guide.html).
+**Послушать:** откройте [страницу с домбырой](https://ardakshalkar.github.io/dombra-skill/) или файл `docs/index.html`. Устанавливать ничего не нужно, а файл работает и без интернета. [Как играть](https://ardakshalkar.github.io/dombra-skill/play.html).
 
 ## Что внутри
 
@@ -49,12 +49,23 @@
 
 На домбре можно играть мышью и с клавиатуры, менять темп, строй и струны, открыть свои ноты (MIDI, MusicXML) и загрузить звук своей домбры.
 
-## Плагин для Claude Code
+## Плагин для ChatGPT и Claude
+
+[Пошаговая установка](https://ardakshalkar.github.io/dombra-skill/guide.html). Коротко, для Claude Code:
 
 ```
 /plugin marketplace add ardakshalkar/dombra-skill
 /plugin install dombra@dombra-skill
 ```
+
+Для Codex и приложения ChatGPT:
+
+```
+codex plugin marketplace add ardakshalkar/dombra-skill
+codex plugin add dombra@dombra-skill
+```
+
+Для сайта chatgpt.com: [dombra-plugin.zip](https://ardakshalkar.github.io/dombra-skill/dombra-plugin.zip), раздел Plugins, Add ZIP file.
 
 После этого можно попросить: «добавь этот кюй на домбру» и приложить фото нот или цифровой записи. Без плагина достаточно скопировать папку `skills/dombra` в `~/.claude/skills/`.
 
