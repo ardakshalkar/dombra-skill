@@ -12,13 +12,13 @@ from fractions import Fraction as F
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3, G3; 20 and 21 are above the last fret
+LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3 (C3 with "tuning: C G"), G3; 20 and 21 are above the last fret
 DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "_.": F(3, 2), "=": F(2), "=.": F(3)}
-TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(_\.|=\.|['._=t]?)([v^]?)(!?)$")
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r|\+(\d+))(_\.|=\.|['._=t]?)([v^]?)(!?)$")
 
 
 def read_kui(path):
-    head, ev, errors = {}, [], []
+    head, ev, errors, low = {}, [], [], LOW
     t, meter, bar, grace = F(0), None, 0, None
     clock, tempo, loud, bpm = 0.0, None, 1.0, None   # clock: beats at the base tempo
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -32,6 +32,10 @@ def read_kui(path):
             head[key.strip()] = val.strip()
             if key.strip() == "bpm":
                 bpm = tempo = float(val)
+            if key.strip() == "tuning":
+                if val.split() not in (["D", "G"], ["C", "G"]):
+                    errors.append(f"line {n}: tuning is 'D G' or 'C G'")
+                low = 48 if val.split()[:1] == ["C"] else 50
             continue
         for body in filter(str.strip, line.split("|")):
             bar += 1
@@ -53,18 +57,24 @@ def read_kui(path):
                             errors.append(f"bar {bar}: {tok}: no such fret")
                         if grace is not None:
                             ev.append([round(max(clock - .125 * rate, 0), 4), [HIGH + grace], 1, [None, grace], round(.42 * loud, 3)])
-                        ps = ([LOW + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
+                        ps = ([low + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
                         if not ps:
                             errors.append(f"bar {bar}: {tok}: no note")
-                        accent = 1.3 if m[5] else 1.08 if t.denominator == 1 else .86
+                        accent = 1.3 if m[6] else 1.08 if t.denominator == 1 else .86
                         ev.append([round(clock, 4), sorted(ps), 0, [lo, hi], round(accent * loud, 3)])
-                        if m[4]:                     # written stroke direction: 1 down, -1 up
-                            ev[-1].append(1 if m[4] == "v" else -1)
-                    elif m[4] or m[5]:
+                        if m[5]:                     # written stroke direction: 1 down, -1 up
+                            ev[-1].append(1 if m[5] == "v" else -1)
+                    elif m[3]:                       # slurred: the left hand sounds it, no stroke
+                        if int(m[3]) > FRETS:
+                            errors.append(f"bar {bar}: {tok}: no such fret")
+                        if not ev or m[5] or m[6]:
+                            errors.append(f"bar {bar}: {tok}: a slurred note follows a stroke and has no mark of its own")
+                        ev.append([round(clock, 4), [HIGH + int(m[3])], 1, [None, int(m[3])], round(.6 * loud, 3)])
+                    elif m[5] or m[6]:
                         errors.append(f"bar {bar}: {tok}: a rest has no stroke or accent")
                     grace = None
-                    t += DUR[m[3]]
-                    clock += float(DUR[m[3]]) * rate
+                    t += DUR[m[4]]
+                    clock += float(DUR[m[4]]) * rate
                 else:
                     errors.append(f"bar {bar}: cannot read '{tok}'")
             if meter and t - start != meter:
@@ -74,6 +84,8 @@ def read_kui(path):
             errors.append(f"no '{key}:' line")
     by = head.get("by", "") + (f", играл {head['version']}" if head.get("version") else "")
     song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), group=head.get("group", ""), lic=head.get("license", ""), ev=ev)
+    if low != LOW:
+        song["tune"] = low
     return song, bar, errors
 
 

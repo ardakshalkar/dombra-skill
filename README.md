@@ -13,6 +13,7 @@
 | Балбырауын | Курмангазы | играл Окап Кабигожин |
 | Сарыарқа | Курмангазы | играл Окап Кабигожин |
 | Кер оғлы | Дәулеткерей | [ноты](https://kazakwa.ucoz.com/load/notalar/ker_o_ly/2-1-0-278) |
+| Секіртпе | Тәттімбет (XIX век) | [ноты из видео Dombyra soft](https://www.youtube.com/watch?v=sM5bfn6kMv4) |
 | Тойбастар | Дина Нұрпейісова (1861–1955) | [ноты](https://kazakwa.ucoz.com/load/notalar/tojbastar_zh_ne_boz_zhor_a_k_ji/2-1-0-286) |
 | Ақжелең | народный, автором называют Алтынай | [ноты](https://kazakwa.ucoz.com/load/notalar/a_zhele/2-1-0-261) |
 | Келіншек | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/kelinshek_khaly_k_ji/2-1-0-277) |
