@@ -1,7 +1,8 @@
 {
   "name": "dombra",
   "description": "Playable Kazakh dombra in one HTML page, and a skill for adding kuis from sheet music, photos or fret tabs",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "license": "MIT",
   "author": { "name": "ardakshalkar" },
   "homepage": "https://github.com/ardakshalkar/dombra-skill",
   "repository": "https://github.com/ardakshalkar/dombra-skill"
