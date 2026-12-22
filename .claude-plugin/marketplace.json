@@ -1,0 +1,8 @@
+{
+  "name": "dombra-skill",
+  "description": "Kazakh dombra for Claude Code",
+  "owner": { "name": "ardakshalkar" },
+  "plugins": [
+    { "name": "dombra", "source": "./", "description": "Playable Kazakh dombra and a skill for adding kuis" }
+  ]
+}
