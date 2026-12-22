@@ -2,7 +2,7 @@
 
 Казахская домбра в браузере, которая играет кюи, и скилл для Claude Code, который помогает добавлять новые.
 
-**Послушать:** откройте `docs/index.html`. Интернет и установка не нужны.
+**Послушать:** откройте [страницу с домброй](https://ardakshalkar.github.io/dombra-skill/) или файл `docs/index.html`. Интернет и установка не нужны.
 
 ## Что внутри
 
@@ -12,6 +12,15 @@
 | Адай | Курмангазы | играл Кали Жантлеуов |
 | Балбырауын | Курмангазы | играл Окап Кабигожин |
 | Сарыарқа | Курмангазы | играл Окап Кабигожин |
+| Кер оғлы | Дәулеткерей | [ноты](https://kazakwa.ucoz.com/load/notalar/ker_o_ly/2-1-0-278) |
+| Тойбастар | Дина Нұрпейісова (1861–1955) | [ноты](https://kazakwa.ucoz.com/load/notalar/tojbastar_zh_ne_boz_zhor_a_k_ji/2-1-0-286) |
+| Ақжелең | народный, автором называют Алтынай | [ноты](https://kazakwa.ucoz.com/load/notalar/a_zhele/2-1-0-261) |
+| Келіншек | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/kelinshek_khaly_k_ji/2-1-0-277) |
+| Кеңес, две версии | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/kenes/2-1-0-276) |
+| Айжан-қыз | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/ajzhan_yz_khaly_kuj/2-1-0-260) |
+| Қара жорға | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/ara_zhor_a_khaly_k_ji/2-1-0-275) |
+| Боз жорға | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/tojbastar_zh_ne_boz_zhor_a_k_ji/2-1-0-286) |
+| Арман | народный | [ноты](https://kazakwa.ucoz.com/load/notalar/arman_khaly_k_ji/2-1-0-263) |
 | **Казахские песни** | | |
 | Елім-ай | народная | запись А. Затаевича, № 444 |
 | Еркем-ай | народная | [снято с записи](https://www.youtube.com/watch?v=SvYmhR_oI1Q) |
@@ -57,7 +66,7 @@ python skills/dombra/scripts/build.py -o docs/index.html
 
 ## Настоящий звук
 
-Домбра звучит записями настоящего инструмента. Семь нот вырезаны из видеоурока [«Домбыра үйрену - 8»](https://www.youtube.com/watch?v=dtFJnxq2gOw): играет Еңглік Қайратқызы, канал Egemen Qazaqstan, лицензия [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.ru). Изменения: ноты сдвинуты по высоте на все лады и выровнены по тембру, поэтому верхние лады звучат менее естественно.
+Домбра звучит записями настоящего инструмента. Семь нот вырезаны из видеоурока [«Домбыра үйрену - 8»](https://www.youtube.com/watch?v=dtFJnxq2gOw): играет Еңглік Қайратқызы, канал Egemen Qazaqstan, лицензия [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.ru). Изменения: ноты сдвинуты по высоте на все лады и выровнены по тембру, шум между обертонами приглушён, поэтому верхние лады звучат менее естественно.
 
 Есть и набор с отдельной записью каждого лада, но его лицензия не указана, поэтому здесь его нет. Для себя страницу можно собрать с ним, скрипт скачает его (4 МБ) из проекта [Dombra Studio](https://github.com/Azamaperdeev05/dombra-studio):
 
@@ -70,7 +79,7 @@ python skills/dombra/scripts/build.py -o dombra.html --samples samples.json
 
 ## Источники
 
-Сами мелодии находятся в общественном достоянии. Ноты набраны заново по публикациям [«Адай»](https://vk.ru/wall-47559837_1375), [«Балбырауын»](https://vk.ru/wall-117444238_20) и [«Сарыарқа»](https://vk.ru/wall-117444238_17), сканы сюда не включены. Темп измерен по записям: «Адай» [Жантлеуов](https://www.youtube.com/watch?v=0we-0CQOMGQ), «Балбырауын» [Кабигожин](https://www.youtube.com/watch?v=SgXUfPWjTvY), «Сарыарқа» [Каршыга Ахмедияров](https://www.youtube.com/watch?v=9yec339ydKo); в «Елім-ай» он примерный. В «Елім-ай» басовая струна добавлена, в записи Затаевича её нет. Рисунок сделан по [фотографии](https://commons.wikimedia.org/wiki/File:Kazakh_Dombra.jpg).
+Сами мелодии находятся в общественном достоянии. Ноты набраны заново по публикациям [«Адай»](https://vk.ru/wall-47559837_1375), [«Балбырауын»](https://vk.ru/wall-117444238_20) и [«Сарыарқа»](https://vk.ru/wall-117444238_17), сканы сюда не включены. Темп измерен по записям: «Адай» [Жантлеуов](https://www.youtube.com/watch?v=0we-0CQOMGQ), «Балбырауын» [Кабигожин](https://www.youtube.com/watch?v=SgXUfPWjTvY), «Сарыарқа» [Каршыга Ахмедияров](https://www.youtube.com/watch?v=9yec339ydKo); у новых кюев запись указана в файле `.kui`; в «Елім-ай», «Арман» и второй версии «Кеңес» темп примерный. В «Елім-ай» басовая струна добавлена, в записи Затаевича её нет. Рисунок сделан по [фотографии](https://commons.wikimedia.org/wiki/File:Kazakh_Dombra.jpg).
 
 Нашли ошибку в нотах? Каждая строка файла в `skills/dombra/songs` это один такт, исправить легко.
 

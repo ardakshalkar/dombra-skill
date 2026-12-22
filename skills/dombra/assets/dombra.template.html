@@ -110,7 +110,7 @@ let bank=[],source='rec',lastV={};const REC={},recReady=(async()=>{const oc=new 
     let e=0;const n=Math.min(x.length-a,Math.floor(sr*.25));for(let i=0;i<n;i++)e+=x[a+i]*x[a+i];REC[k]={b,off:a/sr,g:.15*/*GAIN*/1/Math.sqrt(e/n)}}))})();
 // recorded note: each string has its own recording for every fret
 function recorded(ctx,to,t,s,fret,force,dry=P.dry/100){let up=Math.max(0,fret-FR),r=REC[(s?'d':'u')+(fret-up)];if(!r)return null;const src=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),v=ctx.createGain(),g=ctx.createGain();
-  src.buffer=r.b;src.playbackRate.value=2**((up+(s?0:+P.tune-50)+(Math.random()-.5)*.05)/12);lp.type='lowpass';lp.Q.value=.4;const cut=1800+force*force*17000;lp.frequency.setValueAtTime(Math.min(cut,1500),t);lp.frequency.exponentialRampToValueAtTime(cut,t+.035);      // soft plucks are darker, repeats never identical
+  src.buffer=r.b;src.playbackRate.value=2**((up+(s?0:+P.tune-50)+(Math.random()-.5)*.05)/12);lp.type='lowpass';lp.Q.value=.4;const cut=1500+force*force*6000;lp.frequency.setValueAtTime(Math.min(cut,1500),t);lp.frequency.exponentialRampToValueAtTime(cut,t+.035);      // soft plucks are darker, repeats never identical
   const G=(.22+.78*force)*r.g*(1+(Math.random()-.5)*.1);v.gain.setValueAtTime(G,t);v.gain.linearRampToValueAtTime(G*1.7,t+.13);if(dry>.02)v.gain.setTargetAtTime(0,t+.14,1.8*(1-dry)**2+.10);src.connect(lp).connect(v).connect(g).connect(to);src.start(t,r.off);return{s:src,g}}
 function knock(){setup();const r=REC.beat;if(!r||source!=='rec'){nail(ac,ch.inp,ac.currentTime+.003,1.6);return}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=r.b;g.gain.value=r.g*1.3;s.connect(g).connect(ch.raw);s.start()}
 function pitch(x,sr){const n=Math.min(4096,x.length>>1);let best=0,bl=0;const c=[];const lo=Math.floor(sr/1000),hi=Math.min(Math.ceil(sr/90),x.length-n-1);let e0=0;for(let i=0;i<n;i++)e0+=x[i]*x[i];
@@ -126,7 +126,7 @@ function sample(ctx,to,t,m,force){let b=bank[0];for(const v of bank)if(Math.abs(
 /* ---- playing ---- */
 const held=[0,0],vis=[],amp=[{a:0,t:0,f:0},{a:0,t:0,f:0}];let dir=1,count=0;
 function play(s,fret,when,force,quiet){setup();const t=Math.max(ac.currentTime+.003,when||0),m=base(s)+fret,F=Math.min(1,Math.max(.05,(force??P.force/100)));
-  if(cur[s]){cur[s].g.gain.setTargetAtTime(0,t,.005);try{cur[s].s.stop(t+.06)}catch{}}const n=source==='rec'?recorded(ac,ch.raw,t,s,fret,F):source==='own'&&bank.length?sample(ac,ch.own,t,m,F):null;cur[s]=n||voice(ac,ch.inp,t,m,F,P.pos/100,P.mat,P.dry/100,fret);if(!n)nail(ac,ch.inp,t,(quiet?.35:1)*P.tap/100*(.25+F)*.85);vis.push({t,s,fret,F});count++}
+  if(cur[s]){cur[s].g.gain.setTargetAtTime(0,t,.014);try{cur[s].s.stop(t+.12)}catch{}}const n=source==='rec'?recorded(ac,ch.raw,t,s,fret,F):source==='own'&&bank.length?sample(ac,ch.own,t,m,F):null;cur[s]=n||voice(ac,ch.inp,t,m,F,P.pos/100,P.mat,P.dry/100,fret);if(!n)nail(ac,ch.inp,t,(quiet?.35:1)*P.tap/100*(.25+F)*.85);vis.push({t,s,fret,F});count++}
 function strum(when,k=1,d){setup();const t=Math.max(ac.currentTime+.003,when||0),F=P.force/100*k,o=(d??dir)>0?[0,1]:[1,0];if(d===undefined)dir=-dir;play(o[0],held[o[0]],t,F*(o[0]?1:.8));play(o[1],held[o[1]],t+(o[0]?.008:.012),F*(o[1]?1:.8),true)}
 /* ---- tunes: gallop beat, own melody (two notes per beat, on the high string) ---- */
 const TUNE=[[57,57],[60,59],[57,55],[57,57],[60,60],[62,60],[59,57],[59,59],[64,64],[67,64],[62,60],[62,62],[62,60],[59,57],[55,55],[57,57],[64,62],[60,62],[59,57],[55,55],[57,59],[60,57],[55,55],[57,57]];
