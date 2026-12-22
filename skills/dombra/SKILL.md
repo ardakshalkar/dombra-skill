@@ -39,9 +39,10 @@ source: https://...
 ```
 
 - `high/low`: the frets as printed in a tab, high string first. `0` is open, `-` means the string is not played. The neck has 19 frets; 20 and 21 are allowed for notes above the last one.
-- Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `=` half, `t` eighth of a triplet (three to a beat). A final `!` is an accent: `0/0_!`.
+- Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `_.` dotted quarter, `=` half, `=.` dotted half, `t` eighth of a triplet (three to a beat). A final `!` is an accent: `0/0_!`.
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
+- `group:` (optional) puts the song under a heading in the list: `Кюи`, `Казахские песни`, `Мировые мелодии`.
 - `bpm` counts quarter notes. `@158` changes the tempo from that point on, `%120` the loudness in percent.
 
 ## Reading staff notation
@@ -57,11 +58,13 @@ Two noteheads side by side on G4 are a unison: `0/5`. Apply the key signature an
 
 ## Sound
 
-By default the sound is synthesised. In the page the user can load a recording of their own dombra. For real recorded notes, build with samples:
+The page embeds recorded notes from `assets/notes.json`: seven notes cut from a CC BY 3.0 video lesson and shifted to every fret. The credit in the page is a condition of that licence, so keep it. `--synth` builds a small page with a synthesised string instead. In the page the user can also load a recording of their own dombra.
+
+A set with a separate recording for every fret exists in another project:
 
 ```
 python scripts/fetch_samples.py samples.json
 python scripts/build.py -o dombra.html --samples samples.json
 ```
 
-`fetch_samples.py` downloads about 4 MB from another project whose recordings have no stated licence. Tell the user so and ask before running it. The result is for their own use: do not publish or commit `samples.json` or a page built with it unless the author allows it.
+Its recordings have no stated licence. Tell the user so and ask before running it (about 4 MB). The result is for their own use: do not publish or commit `samples.json` or a page built with it unless the author allows it.

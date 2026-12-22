@@ -4,7 +4,8 @@
   python build.py --check               check every song in ../songs
   python build.py -o dombra.html        build the page with all songs
   python build.py -o d.html a.kui b.kui build it with these songs only
-  python build.py -o d.html --samples s.json   embed recorded notes instead of the synthesised sound
+  python build.py -o d.html --samples s.json   embed other recorded notes than assets/notes.json
+  python build.py -o d.html --synth            embed no recordings: synthesised sound, small file
 """
 import argparse, json, re, sys
 from fractions import Fraction as F
@@ -12,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3, G3; 20 and 21 are above the last fret
-DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "=": F(2)}
-TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(['._=t]?)(!?)$")
+DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "_.": F(3, 2), "=": F(2), "=.": F(3)}
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(_\.|=\.|['._=t]?)(!?)$")
 
 
 def read_kui(path):
@@ -68,7 +69,7 @@ def read_kui(path):
         if key not in head:
             errors.append(f"no '{key}:' line")
     by = head.get("by", "") + (f", играл {head['version']}" if head.get("version") else "")
-    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), ev=ev)
+    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), group=head.get("group", ""), ev=ev)
     return song, bar, errors
 
 
@@ -83,7 +84,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("songs", nargs="*", type=Path)
     ap.add_argument("-o", "--out", type=Path)
-    ap.add_argument("--samples", type=Path, help="JSON with recorded notes: {credit, notes: {u0..u19, d0..d19, beat: base64 audio}}")
+    ap.add_argument("--samples", type=Path, default=ROOT / "assets" / "notes.json", help="JSON with recorded notes: {credit, notes: {u0..u19, d0..d19, beat: base64 audio}}")
+    ap.add_argument("--synth", action="store_true", help="embed no recordings")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if not a.out and not a.check:
@@ -104,9 +106,11 @@ def main():
         page = (ROOT / "assets" / "dombra.template.html").read_text(encoding="utf-8")
         assert page.count("/*SONGS*/[]") == 1, "template lost its /*SONGS*/[] mark"
         page = page.replace("/*SONGS*/[]", data)
-        if a.samples:
+        if not a.synth:
             rec = json.loads(a.samples.read_text(encoding="utf-8"))
-            page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", ""))
+            page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", "")).replace("/*GAIN*/1", str(rec.get("gain", 1)))
+            if "eq" in rec:
+                page = re.sub(r"/\*EQ\*/\[\[.*?\]\]", lambda m: json.dumps(rec["eq"]), page)
         a.out.write_text(page, encoding="utf-8")
         print("wrote", a.out)
 
