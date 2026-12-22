@@ -7,7 +7,7 @@
   python build.py -o d.html --samples s.json   embed other recorded notes than assets/notes.json
   python build.py -o d.html --synth            embed no recordings: synthesised sound, small file
 """
-import argparse, json, re, sys
+import argparse, html, json, re, sys
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -69,7 +69,7 @@ def read_kui(path):
         if key not in head:
             errors.append(f"no '{key}:' line")
     by = head.get("by", "") + (f", играл {head['version']}" if head.get("version") else "")
-    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), group=head.get("group", ""), ev=ev)
+    song = dict(name=head.get("title", path.stem), by=by, bpm=float(head.get("bpm") or 120), len=round(clock, 3), src=head.get("source", ""), group=head.get("group", ""), lic=head.get("license", ""), ev=ev)
     return song, bar, errors
 
 
@@ -106,6 +106,9 @@ def main():
         page = (ROOT / "assets" / "dombra.template.html").read_text(encoding="utf-8")
         assert page.count("/*SONGS*/[]") == 1, "template lost its /*SONGS*/[] mark"
         page = page.replace("/*SONGS*/[]", data)
+        cc = [f"«{s['name']}», {s['by']}, {s['lic'].split(',')[0]}" for s in out if s.get("lic", "").startswith("CC")]
+        if cc:
+            page = page.replace("<!--MUSIC-->", html.escape("Музыка по открытой лицензии, переложена для домбры: " + "; ".join(cc) + "."))
         if not a.synth:
             rec = json.loads(a.samples.read_text(encoding="utf-8"))
             page = page.replace("/*NOTES*/{}", json.dumps(rec["notes"]).replace("</", "<\\/")).replace("<!--CREDIT-->", rec.get("credit", "")).replace("/*GAIN*/1", str(rec.get("gain", 1)))

@@ -18,6 +18,12 @@
 | Қамажай | народная | [снято с записи](https://www.youtube.com/watch?v=ADQDCFg1u80) |
 | Көзімнің қарасы | Абай (1845–1904) | [снято с записи](https://www.youtube.com/watch?v=IWvz8ziVcZw) |
 | Айттым сәлем, Қаламқас | Абай (1845–1904) | [снято с записи](https://www.youtube.com/watch?v=0SSign-qqwY) |
+| **Современные** | | |
+| Monkeys Spinning Monkeys | Kevin MacLeod, 2014 | [CC BY 4.0](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) |
+| Sneaky Snitch | Kevin MacLeod, 2010 | [CC BY 4.0](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772) |
+| Fluffing a Duck | Kevin MacLeod, 2010 | [CC BY 4.0](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768) |
+| **Новые мелодии** | | |
+| Дала желі, Ай астында, Степной блюз, Неон, Той-фанк | Claude, 2026 | сочинены для этого проекта: кюй, колыбельная, блюз, синтвейв, фанк |
 | **Мировые мелодии** | | |
 | Ода к радости | Л. ван Бетховен (1770–1827) | [ноты](https://en.wikipedia.org/wiki/Ode_to_Joy) |
 | К Элизе, начало | Л. ван Бетховен (1770–1827) | [ноты](https://en.wikipedia.org/wiki/F%C3%BCr_Elise) |
@@ -30,7 +36,7 @@
 | Ариран | корейская народная | [ноты](https://en.wikipedia.org/wiki/Arirang) |
 | Ярмарка в Скарборо | английская народная | [ноты](https://en.wikipedia.org/wiki/Scarborough_Fair_(ballad)) |
 
-Сами мелодии в общественном достоянии: они народные, или автор умер больше 70 лет назад. Переложение песен и мировых мелодий для домбры сделано здесь: мелодия и бурдон на открытой струне.
+Кюи, казахские песни и мировые мелодии в общественном достоянии: они народные, или автор умер больше 70 лет назад. Пьесы Кевина Маклауда (incompetech.com) распространяются по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), тональность и аккомпанемент изменены для домбры; эта лицензия действует и для переложений. Переложение песен и мировых мелодий для домбры сделано здесь: мелодия и бурдон на открытой струне.
 
 На домбре можно играть мышью и с клавиатуры, менять темп, строй и струны, открыть свои ноты (MIDI, MusicXML) и загрузить звук своей домбры.
 
@@ -70,4 +76,4 @@ python skills/dombra/scripts/build.py -o dombra.html --samples samples.json
 
 ## Лицензия
 
-[MIT](LICENSE) на код и набранные файлы. На звуки в `skills/dombra/assets/notes.json` и в готовой странице действует CC BY 3.0, при использовании указывайте авторов. Сами мелодии в общественном достоянии.
+[MIT](LICENSE) на код и набранные файлы. На звуки в `skills/dombra/assets/notes.json` и в готовой странице действует CC BY 3.0, при использовании указывайте авторов. На три пьесы Кевина Маклауда действует CC BY 4.0. Новые мелодии отданы под MIT, остальные в общественном достоянии. Шрифты страницы: Piazzolla и Golos Text, лицензия SIL OFL 1.1.

@@ -42,7 +42,9 @@ source: https://...
 - Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `_.` dotted quarter, `=` half, `=.` dotted half, `t` eighth of a triplet (three to a beat). A final `!` is an accent: `0/0_!`.
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
-- `group:` (optional) puts the song under a heading in the list: `Кюи`, `Казахские песни`, `Мировые мелодии`.
+- `group:` (optional) puts the song under a heading in the list: `Кюи`, `Казахские песни`, `Новые мелодии`, `Современные`, `Мировые мелодии`. Each group has its own colours; the woven band beside a song is drawn from its notes.
+- `license:` (optional) the licence of the music, for example `CC BY 4.0, https://…`. A value that starts with `CC` is shown with the author while the song plays and at the foot of the page.
+- Publish only music that is free to use: folk tunes, authors dead for more than 70 years, an open licence, or a new tune. A new tune: keep the open D and G as the drone, keep both frets within six of each other, and run `--check`.
 - `bpm` counts quarter notes. `@158` changes the tempo from that point on, `%120` the loudness in percent.
 
 ## Reading staff notation
