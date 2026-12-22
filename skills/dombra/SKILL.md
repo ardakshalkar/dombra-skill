@@ -1,6 +1,6 @@
 ---
 name: dombra
-description: Interactive Kazakh dombra (домбыра) in one HTML page that plays kuis, plus a workflow for adding new ones. Use when the user wants to play, hear or view a dombra, add a kui or song (күй, кюй: Адай, Балбырауын and others), or turn dombra sheet music, a photo of notes or a fret tab (сандық нота) into something playable.
+description: Interactive Kazakh dombra (домбыра) in one HTML page that plays kuis, plus a workflow for adding new ones. Use when the user wants to play, hear or view a dombra, add a kui or song (күй, кюй: Адай, Балбырауын, Сарыарқа and others), or turn dombra sheet music, a photo of notes or a fret tab (сандық нота) into something playable.
 ---
 
 # Dombra
@@ -38,8 +38,8 @@ source: https://...
 | 2/3' 2/2' 2/3 2/2 2/2 2/0 2/0 ~3 2/0 ~3 2/2
 ```
 
-- `high/low`: the frets as printed in a tab, high string first. `0` is open, `-` means the string is not played.
-- Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `=` half.
+- `high/low`: the frets as printed in a tab, high string first. `0` is open, `-` means the string is not played. The neck has 19 frets; 20 and 21 are allowed for notes above the last one.
+- Length, written after the frets: `'` sixteenth, nothing eighth, `.` dotted eighth, `_` quarter, `=` half, `t` eighth of a triplet (three to a beat). A final `!` is an accent: `0/0_!`.
 - `~3`: a grace note on the high string before the next stroke. `r`: a rest, with the same length marks.
 - `[4/4]`: the meter, repeated only where it changes. `#` starts a comment.
 - `bpm` counts quarter notes. `@158` changes the tempo from that point on, `%120` the loudness in percent.
@@ -57,4 +57,11 @@ Two noteheads side by side on G4 are a unison: `0/5`. Apply the key signature an
 
 ## Sound
 
-By default the sound is synthesised. In the page the user can load a recording of their own dombra. `--samples` embeds recorded notes at build time; publish such a page only if the recordings' licence allows it.
+By default the sound is synthesised. In the page the user can load a recording of their own dombra. For real recorded notes, build with samples:
+
+```
+python scripts/fetch_samples.py samples.json
+python scripts/build.py -o dombra.html --samples samples.json
+```
+
+`fetch_samples.py` downloads about 4 MB from another project whose recordings have no stated licence. Tell the user so and ask before running it. The result is for their own use: do not publish or commit `samples.json` or a page built with it unless the author allows it.

@@ -11,9 +11,9 @@ from fractions import Fraction as F
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOW, HIGH, FRETS = 50, 55, 19            # open strings: D3, G3
-DUR = {"'": F(1, 4), "": F(1, 2), ".": F(3, 4), "_": F(1), "=": F(2)}
-TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(['._=]?)$")
+LOW, HIGH, FRETS = 50, 55, 21            # open strings: D3, G3; 20 and 21 are above the last fret
+DUR = {"'": F(1, 4), "t": F(1, 3), "": F(1, 2), ".": F(3, 4), "_": F(1), "=": F(2)}
+TOKEN = re.compile(r"^(?:(\d+|-)/(\d+|-)|r)(['._=t]?)(!?)$")
 
 
 def read_kui(path):
@@ -55,7 +55,7 @@ def read_kui(path):
                         ps = ([LOW + lo] if lo is not None else []) + ([HIGH + hi] if hi is not None else [])
                         if not ps:
                             errors.append(f"bar {bar}: {tok}: no note")
-                        accent = 1.08 if t.denominator == 1 else .86
+                        accent = 1.3 if m[4] else 1.08 if t.denominator == 1 else .86
                         ev.append([round(clock, 4), sorted(ps), 0, [lo, hi], round(accent * loud, 3)])
                     grace = None
                     t += DUR[m[3]]
